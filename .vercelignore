@@ -1,0 +1,16 @@
+.git/
+.vercel/
+.env
+.env.*
+!.env.example
+backend/
+docs/
+infrastructure/
+supabase/
+tools/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

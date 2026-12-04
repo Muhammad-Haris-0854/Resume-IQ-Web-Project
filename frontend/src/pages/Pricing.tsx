@@ -15,11 +15,11 @@ import { billingApi } from "@/services/billing";
 
 const planCopy: Record<string, string[]> = {
   free: [
-    "5 analyses per month",
+    "Unlimited CV uploads & AI analyses",
     "Free AI Mock Interview & Behavioral Coach",
-    "All seven score dimensions",
-    "5 resumes stored",
-    "ATS-Friendly and Minimalist templates",
+    "Job description matching & AI rewrites",
+    "Version comparison & live job posts",
+    "All 7 ATS-safe PDF templates",
   ],
   pro: [
     "20 analyses per month",
@@ -47,13 +47,14 @@ export function PricingPage() {
   const plansQuery = useQuery({ queryKey: ["plans"], queryFn: billingApi.plans, retry: 1 });
 
   useGsapScope(scopeRef, () => {
+    if (!scopeRef.current?.querySelector(".gsap-price")) return;
     gsap.from(".gsap-price", {
-      y: 22,
+      y: 20,
       opacity: 0,
-      duration: 0.6,
+      duration: 0.55,
       stagger: 0.08,
       ease: "power3.out",
-      clearProps: "transform",
+      clearProps: "transform,opacity",
     });
   }, [plansQuery.isSuccess]);
 

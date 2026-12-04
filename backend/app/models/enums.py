@@ -80,15 +80,27 @@ DEFAULT_WEIGHTS: dict[str, int] = {
     "experience_relevance": 10,
 }
 
+UNLIMITED_QUOTA = 10000
+
+ALL_TEMPLATES: list[str] = [
+    "ats-friendly",
+    "minimalist",
+    "modern-professional",
+    "software-developer",
+    "fresh-graduate",
+    "experienced-professional",
+    "creative-designer",
+]
+
 PLAN_FEATURES: dict[PlanCode, dict[str, object]] = {
     PlanCode.FREE: {
-        "jd_matching": False,
-        "ai_rewrite": False,
-        "version_compare": False,
-        "priority_queue": False,
-        "analysis_quota": 5,
-        "max_resumes": 5,
-        "templates": ["ats-friendly", "minimalist"],
+        "jd_matching": True,
+        "ai_rewrite": True,
+        "version_compare": True,
+        "priority_queue": True,
+        "analysis_quota": UNLIMITED_QUOTA,
+        "max_resumes": UNLIMITED_QUOTA,
+        "templates": ALL_TEMPLATES,
     },
     PlanCode.PRO: {
         "jd_matching": True,

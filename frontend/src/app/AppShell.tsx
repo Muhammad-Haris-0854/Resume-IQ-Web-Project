@@ -148,7 +148,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Menu className="h-5 w-5" />
             </Button>
             <div className="hidden text-xs font-medium tracking-wide text-slate-400 sm:block">
-              {me ? `${me.entitlements.analyses_remaining} of ${me.entitlements.analysis_quota} analyses left this month` : ""}
+              {me
+                ? me.entitlements.analysis_quota >= 10000
+                  ? "Unlimited CV analyses · All features unlocked free"
+                  : `${me.entitlements.analyses_remaining} of ${me.entitlements.analysis_quota} analyses left this month`
+                : ""}
             </div>
           </div>
           <div className="flex items-center gap-2.5">
@@ -211,8 +215,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             )}
             {me && (
-              <Badge tone={me.entitlements.plan === "free" ? "neutral" : "brand"}>
-                {me.entitlements.plan.toUpperCase()} plan
+              <Badge tone={me.entitlements.plan === "free" && me.entitlements.analysis_quota < 10000 ? "neutral" : "brand"}>
+                {me.entitlements.analysis_quota >= 10000 ? "FREE · FULL ACCESS" : `${me.entitlements.plan.toUpperCase()} plan`}
               </Badge>
             )}
             <Button size="sm" onClick={() => navigate("/resumes/upload")}>

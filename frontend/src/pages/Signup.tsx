@@ -70,7 +70,7 @@ export function SignupPage() {
   return (
     <div>
       <h1 className="font-display text-2xl font-bold tracking-tight text-white">Create your account</h1>
-      <p className="mt-1.5 text-sm text-slate-400">Five free analyses a month. No card required.</p>
+      <p className="mt-1.5 text-sm text-slate-400">Unlimited AI resume analyses &amp; mock interviews. 100% free.</p>
 
       {error && <Alert tone="danger" className="mt-5">{error}</Alert>}
 

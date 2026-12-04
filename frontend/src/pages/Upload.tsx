@@ -43,7 +43,7 @@ export function UploadPage() {
     }
   }, [domainsQuery.data, domainId, me?.profile.career_domain_id]);
 
-  const pickFile = useCallback((picked: File | null) => {
+  const pickFile = useCallback(async (picked: File | null) => {
     setError(null);
     if (!picked) return;
     const validType = /\.(pdf|docx)$/i.test(picked.name);
@@ -55,8 +55,18 @@ export function UploadPage() {
       setError("That file is larger than 5 MB.");
       return;
     }
-    setFile(picked);
-    if (!title) setTitle(picked.name.replace(/\.(pdf|docx)$/i, ""));
+    try {
+      // Buffer into memory immediately so mobile file-picker URIs (content://) cannot expire before upload.
+      const bytes = await picked.arrayBuffer();
+      const buffered = new File([bytes], picked.name, {
+        type: picked.type || "application/octet-stream",
+        lastModified: picked.lastModified,
+      });
+      setFile(buffered);
+      if (!title) setTitle(picked.name.replace(/\.(pdf|docx)$/i, ""));
+    } catch {
+      setError("Could not read that file from your device. Save a local copy and select it again.");
+    }
   }, [title]);
 
   const upload = useMutation({
@@ -138,7 +148,7 @@ export function UploadPage() {
             onDrop={(event) => {
               event.preventDefault();
               setDragging(false);
-              pickFile(event.dataTransfer.files[0] ?? null);
+              void pickFile(event.dataTransfer.files[0] ?? null);
             }}
             className={cn(
               "flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-all",
@@ -166,7 +176,11 @@ export function UploadPage() {
               type="file"
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               className="hidden"
-              onChange={(event) => pickFile(event.target.files?.[0] ?? null)}
+              onChange={(event) => {
+                const picked = event.target.files?.[0] ?? null;
+                event.target.value = "";
+                void pickFile(picked);
+              }}
             />
           </div>
 
@@ -201,7 +215,11 @@ export function UploadPage() {
               <FileText className="h-4 w-4" /> Analyse resume
             </Button>
             <p className="text-xs text-slate-400">
-              {me ? `${me.entitlements.analyses_remaining} analyses left this month` : ""}
+              {me
+                ? me.entitlements.analysis_quota >= 10000
+                  ? "Unlimited analyses & uploads · 100% free"
+                  : `${me.entitlements.analyses_remaining} analyses left this month`
+                : ""}
             </p>
           </div>
         </div>

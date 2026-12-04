@@ -89,6 +89,26 @@ def current_user(
     return CurrentUser(principal=principal, profile=profile, role=role)
 
 
+def optional_user(
+    request: Request,
+    authorization: str | None = Header(default=None),
+    repos: Repositories = Depends(get_repositories),
+) -> CurrentUser | None:
+    if authorization and authorization.lower().startswith("bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+        if not token:
+            return None
+        try:
+            principal = get_verifier().verify(token)
+        except Unauthenticated:
+            return None
+        return current_user(principal=principal, repos=repos)
+    override = request.app.dependency_overrides.get(get_principal)
+    if override is not None:
+        return current_user(principal=override(), repos=repos)
+    return None
+
+
 def require_admin(user: CurrentUser = Depends(current_user)) -> CurrentUser:
     if not user.is_admin:
         raise Forbidden("Administrator access required")

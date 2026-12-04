@@ -205,7 +205,9 @@ export function ResumesPage() {
             <CardHeader>
               <CardTitle>Resumes ({resumesQuery.data?.total ?? items.length})</CardTitle>
               <span className="text-xs text-slate-500">
-                Max {me?.entitlements.max_resumes ?? "—"}
+                {me?.entitlements.max_resumes && me.entitlements.max_resumes >= 10000
+                  ? "Unlimited storage"
+                  : `Max ${me?.entitlements.max_resumes ?? "—"}`}
               </span>
             </CardHeader>
             <ul className="divide-y divide-line">

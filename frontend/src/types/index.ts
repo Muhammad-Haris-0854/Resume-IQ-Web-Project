@@ -398,3 +398,20 @@ export interface InterviewScorecard {
   question_breakdowns: QuestionBreakdown[];
   model: string;
 }
+
+export interface AssistantMessage {
+  role: "user" | "assistant";
+  content: string;
+  suggestions?: AssistantSuggestion[];
+}
+
+export interface AssistantSuggestion {
+  label: string;
+  to: string;
+}
+
+export interface AssistantChatResponse {
+  reply: string;
+  suggestions: AssistantSuggestion[];
+  model: string;
+}

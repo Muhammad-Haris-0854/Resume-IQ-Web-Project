@@ -24,13 +24,14 @@ export function DashboardPage() {
   const analysesQuery = useQuery({ queryKey: ["analyses", 0], queryFn: () => analysesApi.list(6, 0) });
 
   useGsapScope(scopeRef, () => {
+    if (!scopeRef.current?.querySelector(".gsap-dash-stat")) return;
     gsap.from(".gsap-dash-stat", {
       y: 16,
       opacity: 0,
       duration: 0.45,
       stagger: 0.06,
       ease: "power2.out",
-      clearProps: "transform",
+      clearProps: "transform,opacity",
     });
   }, []);
 
@@ -83,16 +84,16 @@ export function DashboardPage() {
         <div className="gsap-dash-stat">
           <StatCard
             label="Analyses left"
-            value={`${me?.entitlements.analyses_remaining ?? 0}`}
-            hint={`${used} of ${quota} used this month`}
+            value={quota >= 10000 ? "∞" : `${me?.entitlements.analyses_remaining ?? 0}`}
+            hint={quota >= 10000 ? `${used} run · Unlimited free tier` : `${used} of ${quota} used this month`}
             icon={<ArrowUpRight className="h-4 w-4" />}
           />
         </div>
         <div className="gsap-dash-stat">
           <StatCard
             label="Plan"
-            value={me?.entitlements.plan.toUpperCase() ?? "—"}
-            hint={me?.entitlements.features.jd_matching ? "Job matching included" : "Upgrade for job matching"}
+            value={quota >= 10000 ? "UNLIMITED" : (me?.entitlements.plan.toUpperCase() ?? "—")}
+            hint={me?.entitlements.features.jd_matching ? "All pro features unlocked free" : "Upgrade for job matching"}
             icon={<FileText className="h-4 w-4" />}
             tone="warning"
           />
@@ -155,13 +156,17 @@ export function DashboardPage() {
           <CardHeader>
             <CardTitle>Monthly usage</CardTitle>
           </CardHeader>
-          <div className={scoreToneClass[scoreTone(quota ? (used / quota) * 100 : 0)].text}>
-            <p className="font-mono text-3xl font-bold">{Math.max(0, quota - used)}</p>
-            <p className="text-xs font-medium uppercase tracking-wide">analyses remaining</p>
+          <div className={quota >= 10000 ? "text-emerald-400" : scoreToneClass[scoreTone(quota ? (used / quota) * 100 : 0)].text}>
+            <p className="font-mono text-3xl font-bold">{quota >= 10000 ? "∞" : Math.max(0, quota - used)}</p>
+            <p className="text-xs font-medium uppercase tracking-wide">
+              {quota >= 10000 ? "unlimited analyses" : "analyses remaining"}
+            </p>
           </div>
-          <Progress value={quota ? (used / quota) * 100 : 0} className="mt-3" />
+          <Progress value={quota >= 10000 ? 100 : quota ? (used / quota) * 100 : 0} className="mt-3" />
           <p className="mt-2 text-xs text-slate-400">
-            {used} used of {quota} on the {me?.entitlements.plan} plan. Resets on the 1st.
+            {quota >= 10000
+              ? `${used} analyses completed this month — unlimited free access active.`
+              : `${used} used of ${quota} on the ${me?.entitlements.plan} plan. Resets on the 1st.`}
           </p>
           <div className="mt-5 space-y-2">
             <p className="label">Quick actions</p>

@@ -16,6 +16,7 @@ from app.api.routes import (
     account,
     admin,
     analyses,
+    assistant,
     billing,
     builder,
     catalog,
@@ -203,7 +204,7 @@ def create_app() -> FastAPI:
             },
         )
 
-    for module in (health, account, resumes, analyses, catalog, job_matches, builder, billing, admin, interview):
+    for module in (health, account, resumes, analyses, catalog, job_matches, builder, billing, admin, interview, assistant):
         app.include_router(module.router)
 
     return app

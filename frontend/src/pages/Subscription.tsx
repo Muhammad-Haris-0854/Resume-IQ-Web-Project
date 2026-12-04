@@ -63,8 +63,8 @@ export function SubscriptionPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Current plan" value={ent?.plan.toUpperCase() ?? "—"} hint={subscriptionQuery.data?.status ?? ""} icon={<CreditCard className="h-4 w-4" />} tone="brand" />
-        <StatCard label="Analyses this month" value={`${used}/${quota}`} hint="Resets on the 1st" />
+        <StatCard label="Current plan" value={quota >= 10000 ? "FREE · FULL ACCESS" : (ent?.plan.toUpperCase() ?? "—")} hint={subscriptionQuery.data?.status ?? ""} icon={<CreditCard className="h-4 w-4" />} tone="brand" />
+        <StatCard label="Analyses this month" value={quota >= 10000 ? `${used} / ∞` : `${used}/${quota}`} hint={quota >= 10000 ? "Unlimited free tier active" : "Resets on the 1st"} />
         <StatCard
           label="Renews"
           value={formatDate(subscriptionQuery.data?.current_period_end)}
@@ -75,9 +75,11 @@ export function SubscriptionPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
           <CardHeader><CardTitle>Usage</CardTitle></CardHeader>
-          <Progress value={quota ? (used / quota) * 100 : 0} />
+          <Progress value={quota >= 10000 ? 100 : quota ? (used / quota) * 100 : 0} />
           <p className="mt-2 text-sm text-slate-300">
-            {Math.max(0, quota - used)} analyses remaining on the {ent?.plan} plan.
+            {quota >= 10000
+              ? `${used} analyses run this month — unlimited resumes & pro tools unlocked free of cost.`
+              : `${Math.max(0, quota - used)} analyses remaining on the ${ent?.plan} plan.`}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => portal.mutate()} loading={portal.isPending}>
@@ -95,9 +97,13 @@ export function SubscriptionPage() {
             )}
           </div>
           {ent?.plan === "free" && (
-            <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#090e0c] p-3 text-sm text-slate-300">
-              Upgrade for job matching, AI rewriting and more analyses per month.
-              <Link to="/pricing" className="ml-1 font-semibold text-emerald-400 hover:text-emerald-300">See plans</Link>
+            <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/10 p-3 text-sm text-emerald-100">
+              {quota >= 10000
+                ? "All features (unlimited resumes, job matching, version compare, mock interviews, and all 7 templates) are unlocked free of cost."
+                : "Upgrade for job matching, AI rewriting and more analyses per month."}
+              {quota < 10000 && (
+                <Link to="/pricing" className="ml-1 font-semibold text-emerald-400 hover:text-emerald-300">See plans</Link>
+              )}
             </div>
           )}
         </Card>

@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-import json
-import uuid
-from unittest.mock import MagicMock
-
 import httpx
+import pytest
 
 from app.core.config import Settings
 from app.services import interview as interview_service
@@ -225,7 +222,7 @@ def test_gemini_json_call_falls_back_on_404_and_raises_rate_limit(monkeypatch) -
             return httpx.Response(429, request=httpx.Request("POST", url))
 
     monkeypatch.setattr(interview_service.httpx, "Client", RateLimitedClient)
-    try:
+    with pytest.raises(interview_service.RateLimited):
         interview_service.evaluate_interview_turn(
             target_role="Backend Engineer",
             resume_summary="Python, FastAPI, PostgreSQL",
@@ -237,6 +234,3 @@ def test_gemini_json_call_falls_back_on_404_and_raises_rate_limit(monkeypatch) -
             interview_type="mixed",
             settings=settings,
         )
-        assert False, "Expected RateLimited"
-    except interview_service.RateLimited:
-        pass

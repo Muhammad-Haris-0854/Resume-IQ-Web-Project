@@ -1,19 +1,36 @@
-import { api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
 import type { Page, Resume, ResumeDetail, ResumeVersion } from "@/types";
+
+async function bufferFile(file: File): Promise<File> {
+  try {
+    const bytes = await file.arrayBuffer();
+    return new File([bytes], file.name, {
+      type: file.type || "application/octet-stream",
+      lastModified: file.lastModified,
+    });
+  } catch {
+    throw new ApiError(
+      "Could not read the selected file from your device. Save a local copy and try selecting it again.",
+      { code: "FILE_UNREADABLE" },
+    );
+  }
+}
 
 export const resumesApi = {
   list: (limit = 20, offset = 0) => api.get<Page<Resume>>(`/v1/resumes?limit=${limit}&offset=${offset}`),
   get: (id: string) => api.get<ResumeDetail>(`/v1/resumes/${id}`),
-  upload: (file: File, title: string, careerDomainId?: string) => {
+  upload: async (file: File, title: string, careerDomainId?: string) => {
+    const buffered = await bufferFile(file);
     const form = new FormData();
-    form.append("file", file);
+    form.append("file", buffered, buffered.name);
     form.append("title", title);
     if (careerDomainId) form.append("career_domain_id", careerDomainId);
     return api.upload<Resume>("/v1/resumes", form);
   },
-  addVersion: (id: string, file: File) => {
+  addVersion: async (id: string, file: File) => {
+    const buffered = await bufferFile(file);
     const form = new FormData();
-    form.append("file", file);
+    form.append("file", buffered, buffered.name);
     return api.upload<ResumeVersion>(`/v1/resumes/${id}/versions`, form);
   },
   update: (id: string, patch: { title?: string; career_domain_id?: string | null }) =>

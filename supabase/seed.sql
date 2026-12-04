@@ -3,7 +3,7 @@
 
 -- Plans
 insert into subscription_plans (code, name, description, monthly_price_cents, annual_price_cents, analysis_quota, max_resumes, features, sort_order)
-values ('free', 'Free', 'Try the core analysis on up to five resumes a month.', 0, 0, 5, 5, '{"jd_matching": false, "ai_rewrite": false, "version_compare": false, "templates": ["ats-friendly", "minimalist"], "priority_queue": false, "exports": 5}'::jsonb, 0)
+values ('free', 'Free', 'Full unlimited access to AI resume analysis, job matching, mock interviews, and all PDF templates — free of cost.', 0, 0, 10000, 10000, '{"jd_matching": true, "ai_rewrite": true, "version_compare": true, "templates": ["ats-friendly", "minimalist", "modern-professional", "software-developer", "fresh-graduate", "experienced-professional", "creative-designer"], "priority_queue": true, "exports": 10000}'::jsonb, 0)
 on conflict (code) do update set name = excluded.name, description = excluded.description, monthly_price_cents = excluded.monthly_price_cents, annual_price_cents = excluded.annual_price_cents, analysis_quota = excluded.analysis_quota, max_resumes = excluded.max_resumes, features = excluded.features;
 insert into subscription_plans (code, name, description, monthly_price_cents, annual_price_cents, analysis_quota, max_resumes, features, sort_order)
 values ('pro', 'Pro', 'For active job seekers who tailor a resume per application.', 1200, 11500, 20, 10, '{"jd_matching": true, "ai_rewrite": true, "version_compare": true, "templates": ["ats-friendly", "minimalist", "modern-professional", "software-developer", "fresh-graduate"], "priority_queue": false, "exports": 25}'::jsonb, 1)

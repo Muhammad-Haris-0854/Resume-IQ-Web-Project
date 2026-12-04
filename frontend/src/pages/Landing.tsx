@@ -121,39 +121,41 @@ const filterTabs: Array<{ id: DomainCategory; label: string }> = [
 
 export function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const domainGridRef = useRef<HTMLDivElement>(null);
+  const isFirstFilterRender = useRef(true);
   const [domainFilter, setDomainFilter] = useState<DomainCategory>("all");
 
   useGsapScope(rootRef, () => {
     const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
     heroTl
       .from(".gsap-hero-item", {
-        y: 26,
+        y: 24,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.09,
-        clearProps: "transform",
+        duration: 0.65,
+        stagger: 0.08,
+        clearProps: "transform,opacity",
       })
       .from(
         ".gsap-hero-card",
         {
-          y: 30,
+          y: 28,
           scale: 0.96,
           opacity: 0,
-          duration: 0.75,
-          clearProps: "transform",
+          duration: 0.7,
+          clearProps: "transform,opacity",
         },
         "-=0.45",
       )
       .from(
         ".gsap-hero-kpi",
         {
-          x: 20,
+          x: 18,
           opacity: 0,
-          duration: 0.55,
-          stagger: 0.1,
-          clearProps: "transform",
+          duration: 0.5,
+          stagger: 0.09,
+          clearProps: "transform,opacity",
         },
-        "-=0.5",
+        "-=0.45",
       )
       .from(
         ".gsap-hero-bar",
@@ -163,6 +165,7 @@ export function LandingPage() {
           duration: 0.85,
           stagger: 0.12,
           ease: "power2.out",
+          clearProps: "transform",
         },
         "-=0.35",
       );
@@ -175,19 +178,20 @@ export function LandingPage() {
       ease: "sine.inOut",
     });
 
-    gsap.utils.toArray<HTMLElement>(".gsap-section").forEach((section) => {
+    const sections = rootRef.current?.querySelectorAll<HTMLElement>(".gsap-section") ?? [];
+    sections.forEach((section) => {
       const items = section.querySelectorAll(".gsap-reveal");
       if (!items.length) return;
       gsap.from(items, {
-        y: 28,
+        y: 24,
         opacity: 0,
-        duration: 0.65,
-        stagger: 0.08,
+        duration: 0.6,
+        stagger: 0.07,
         ease: "power3.out",
-        clearProps: "transform",
+        clearProps: "transform,opacity",
         scrollTrigger: {
           trigger: section,
-          start: "top 82%",
+          start: "top 90%",
           once: true,
         },
       });
@@ -198,13 +202,35 @@ export function LandingPage() {
     }
   }, []);
 
+  useGsapScope(domainGridRef, () => {
+    if (isFirstFilterRender.current) {
+      isFirstFilterRender.current = false;
+      return;
+    }
+    const cards = domainGridRef.current?.querySelectorAll(".gsap-domain-card");
+    if (!cards?.length) return;
+    gsap.fromTo(
+      cards,
+      { y: 16, opacity: 0, scale: 0.98 },
+      {
+        y: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.38,
+        stagger: 0.05,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      },
+    );
+  }, [domainFilter]);
+
   const visibleDomains =
     domainFilter === "all"
       ? domainShowcase
       : domainShowcase.filter((d) => d.category === domainFilter);
 
   return (
-    <div ref={rootRef} className="overflow-x-hidden">
+    <div ref={rootRef} className="overflow-x-clip">
       {/* HERO SECTION */}
       <section className="relative border-b border-white/[0.07]">
         <div className="pointer-events-none absolute inset-0 grid-lines opacity-55" aria-hidden />
@@ -264,7 +290,7 @@ export function LandingPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-white">Built for students, graduates & engineers</p>
-                <p className="text-xs text-slate-400">Free plan includes 5 CV analyses every month.</p>
+                <p className="text-xs text-slate-400">100% free unlimited CV analyses & mock interviews.</p>
               </div>
             </div>
           </div>
@@ -358,14 +384,13 @@ export function LandingPage() {
             </div>
             <div className="gsap-hero-kpi">
               <p
-                className="font-mono text-2xl font-bold tracking-tight text-white sm:text-3xl"
-                data-count-to="5"
-                data-count-pad="2"
-                data-count-suffix="x"
+                className="font-mono text-2xl font-bold tracking-tight text-emerald-300 sm:text-3xl"
+                data-count-to="100"
+                data-count-suffix="%"
               >
-                05x
+                100%
               </p>
-              <p className="mt-1 text-xs text-slate-400">Free CVs per month</p>
+              <p className="mt-1 text-xs text-slate-400">Free &amp; unlimited CVs</p>
             </div>
           </div>
         </div>
@@ -470,9 +495,9 @@ export function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div ref={domainGridRef} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visibleDomains.map((item) => (
-            <div key={item.title} className="gsap-reveal surface-interactive flex flex-col justify-between p-5">
+            <div key={item.title} className="gsap-reveal gsap-domain-card surface-interactive flex flex-col justify-between p-5">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-emerald-300">
@@ -613,13 +638,12 @@ export function LandingPage() {
 
           <div className="gsap-reveal surface border-emerald-400/20 bg-gradient-to-br from-[#0e1d16] to-[#0b110e] p-7">
             <BadgeCheck className="h-6 w-6 text-emerald-400" aria-hidden />
-            <h3 className="mt-3 font-display text-xl font-bold text-white">What you get on the free plan</h3>
+            <h3 className="mt-3 font-display text-xl font-bold text-white">Everything included, completely free</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
-              <li>5 full CV analyses & up to 5 resumes stored</li>
+              <li>Unlimited CV uploads &amp; Gemini AI analyses</li>
               <li>Unlimited free AI Mock Interviews with webcam &amp; voice coaching</li>
-              <li>All seven score dimensions with evidence</li>
-              <li>Live related job posts matched to your skills</li>
-              <li>ATS-Friendly and Minimalist PDF builder templates</li>
+              <li>Job description matching, version compare &amp; live job posts</li>
+              <li>All 7 ATS-safe PDF builder templates unlocked</li>
             </ul>
             <Link to="/signup" className="mt-6 inline-block">
               <Button size="md">

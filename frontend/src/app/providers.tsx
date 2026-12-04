@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ToastProvider } from "@/hooks/useToast";
 import { ApiError } from "@/lib/api";
+import { AssistantWidget } from "@/components/AssistantWidget";
 import { ConfigBanner } from "@/components/ConfigBanner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -31,7 +32,10 @@ export function Providers({ children }: { children: ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
           <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              {children}
+              <AssistantWidget />
+            </AuthProvider>
             <ConfigBanner />
           </BrowserRouter>
         </ToastProvider>

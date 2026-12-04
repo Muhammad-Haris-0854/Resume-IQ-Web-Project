@@ -92,13 +92,14 @@ export function FeaturesPage() {
   const scopeRef = useRef<HTMLDivElement>(null);
 
   useGsapScope(scopeRef, () => {
+    if (!scopeRef.current?.querySelector(".gsap-feat")) return;
     gsap.from(".gsap-feat", {
-      y: 22,
+      y: 20,
       opacity: 0,
-      duration: 0.6,
-      stagger: 0.07,
+      duration: 0.55,
+      stagger: 0.06,
       ease: "power3.out",
-      clearProps: "transform",
+      clearProps: "transform,opacity",
     });
   }, []);
 

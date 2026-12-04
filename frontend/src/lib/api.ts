@@ -77,13 +77,27 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     payload = JSON.stringify(body);
   }
 
-  let response: Response;
-  try {
-    response = await fetch(`${env.apiBaseUrl}${path}`, { method, headers, body: payload, signal });
-  } catch {
-    throw new ApiError("Cannot reach the ResumeIQ API. Check your connection and try again.", {
-      code: "NETWORK_ERROR",
-    });
+  let response: Response | undefined;
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      response = await fetch(`${env.apiBaseUrl}${path}`, { method, headers, body: payload, signal });
+      lastError = null;
+      break;
+    } catch (err) {
+      lastError = err;
+      if (signal?.aborted || attempt === 1) break;
+      await new Promise((resolve) => setTimeout(resolve, 650));
+    }
+  }
+  if (!response || lastError) {
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    throw new ApiError(
+      offline
+        ? "You appear to be offline. Reconnect to the internet and try again."
+        : "Cannot reach the ResumeIQ API. Check your connection and try again.",
+      { code: "NETWORK_ERROR" },
+    );
   }
 
   if (response.status === 204) return undefined as T;

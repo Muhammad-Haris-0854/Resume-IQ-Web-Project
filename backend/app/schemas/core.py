@@ -574,3 +574,28 @@ class InterviewScorecardOut(BaseModel):
     priority_improvements: list[str]
     question_breakdowns: list[QuestionBreakdownOut]
     model: str
+
+
+# --- assistant --------------------------------------------------------------
+
+
+class AssistantMessageIn(Strict):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class AssistantChatRequest(Strict):
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[AssistantMessageIn] = Field(default_factory=list, max_length=16)
+    current_path: str | None = Field(default=None, max_length=200)
+
+
+class AssistantSuggestionOut(BaseModel):
+    label: str
+    to: str
+
+
+class AssistantChatOut(BaseModel):
+    reply: str
+    suggestions: list[AssistantSuggestionOut] = []
+    model: str

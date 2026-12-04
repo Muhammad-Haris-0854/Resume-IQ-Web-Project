@@ -28,8 +28,9 @@ def test_me_returns_profile_and_entitlements(client):
     assert response.status_code == 200
     body = response.json()
     assert body["profile"]["plan"] == "free"
-    assert body["entitlements"]["analysis_quota"] == 5
-    assert body["entitlements"]["analyses_remaining"] == 5
+    assert body["entitlements"]["analysis_quota"] == 10000
+    assert body["entitlements"]["analyses_remaining"] == 10000
+    assert body["entitlements"]["features"]["jd_matching"] is True
 
 
 def test_upload_rejects_non_pdf(client):
@@ -77,18 +78,34 @@ def test_analysis_requires_extracted_text(client):
 
 
 def test_analysis_quota_is_enforced(client, repos):
+    from app.api.deps import get_entitlements
+    from app.models.enums import PlanCode
+    from app.services.entitlements import Entitlements
+
     resume_id = _upload(client).json()["id"]
     version_id = client.get(f"/v1/resumes/{resume_id}").json()["versions"][0]["id"]
     repos.resumes.versions[version_id]["extracted"] = normalise(RESUME_TEXT)
     repos.resumes.versions[version_id]["raw_text"] = RESUME_TEXT
 
     payload = {"resume_version_id": version_id, "career_domain_id": DOM_REACT}
-    for _ in range(5):
+    for _ in range(6):
         resp = client.post("/v1/analyses", json=payload)
         assert resp.status_code == 202
-    sixth = client.post("/v1/analyses", json=payload)
-    assert sixth.status_code == 429
-    assert sixth.json()["error"]["code"] == "QUOTA_EXCEEDED"
+
+    # Finite entitlement guard still rejects when quota is exhausted.
+    client.app.dependency_overrides[get_entitlements] = lambda: Entitlements(
+        plan=PlanCode.FREE,
+        features={"priority_queue": False},
+        analysis_quota=2,
+        analyses_used=2,
+        max_resumes=5,
+    )
+    try:
+        blocked = client.post("/v1/analyses", json=payload)
+        assert blocked.status_code == 429
+        assert blocked.json()["error"]["code"] == "QUOTA_EXCEEDED"
+    finally:
+        client.app.dependency_overrides.pop(get_entitlements, None)
 
 
 def test_analysis_detail_is_scoped_to_owner(client, repos):
@@ -130,19 +147,51 @@ def test_admin_can_read_metrics(admin_client):
 
 
 def test_templates_mark_locked_tiers(client):
+    from app.api.deps import get_entitlements
+    from app.models.enums import PlanCode
+    from app.services.entitlements import Entitlements
+
     rows = client.get("/v1/templates").json()
     by_slug = {row["slug"]: row for row in rows}
     assert by_slug["ats-friendly"]["locked"] is False
-    assert by_slug["experienced-professional"]["locked"] is True
+    assert by_slug["experienced-professional"]["locked"] is False
+
+    client.app.dependency_overrides[get_entitlements] = lambda: Entitlements(
+        plan=PlanCode.FREE,
+        features={"templates": ["ats-friendly"]},
+        analysis_quota=2,
+        analyses_used=0,
+        max_resumes=2,
+    )
+    try:
+        restricted = {row["slug"]: row for row in client.get("/v1/templates").json()}
+        assert restricted["ats-friendly"]["locked"] is False
+        assert restricted["experienced-professional"]["locked"] is True
+    finally:
+        client.app.dependency_overrides.pop(get_entitlements, None)
 
 
 def test_builder_blocks_locked_template(client):
-    response = client.post(
-        "/v1/generated-resumes",
-        json={"template_id": TPL_PREMIUM, "title": "Senior CV"},
+    from app.api.deps import get_entitlements
+    from app.models.enums import PlanCode
+    from app.services.entitlements import Entitlements
+
+    client.app.dependency_overrides[get_entitlements] = lambda: Entitlements(
+        plan=PlanCode.FREE,
+        features={"templates": ["ats-friendly"]},
+        analysis_quota=2,
+        analyses_used=0,
+        max_resumes=2,
     )
-    assert response.status_code == 403
-    assert response.json()["error"]["code"] == "TEMPLATE_LOCKED"
+    try:
+        response = client.post(
+            "/v1/generated-resumes",
+            json={"template_id": TPL_PREMIUM, "title": "Senior CV"},
+        )
+        assert response.status_code == 403
+        assert response.json()["error"]["code"] == "TEMPLATE_LOCKED"
+    finally:
+        client.app.dependency_overrides.pop(get_entitlements, None)
 
 
 def test_builder_autosave_and_export(client):
@@ -164,15 +213,38 @@ def test_builder_autosave_and_export(client):
     assert exported.status_code == 202
 
 
-def test_job_matching_requires_a_paid_plan(client):
+def test_job_matching_is_unlocked_free_and_respects_feature_flag(client, repos):
+    from app.api.deps import get_entitlements
+    from app.models.enums import PlanCode
+    from app.services.entitlements import Entitlements
+
     resume_id = _upload(client).json()["id"]
     version_id = client.get(f"/v1/resumes/{resume_id}").json()["versions"][0]["id"]
-    response = client.post(
+    repos.resumes.versions[version_id]["extracted"] = normalise(RESUME_TEXT)
+    repos.resumes.versions[version_id]["raw_text"] = RESUME_TEXT
+
+    allowed_resp = client.post(
         "/v1/job-matches",
         json={"resume_version_id": version_id, "raw_text": "We need React and TypeScript experience. " * 3},
     )
-    assert response.status_code == 403
-    assert response.json()["error"]["code"] == "PLAN_UPGRADE_REQUIRED"
+    assert allowed_resp.status_code == 202
+
+    client.app.dependency_overrides[get_entitlements] = lambda: Entitlements(
+        plan=PlanCode.FREE,
+        features={"jd_matching": False},
+        analysis_quota=2,
+        analyses_used=0,
+        max_resumes=2,
+    )
+    try:
+        response = client.post(
+            "/v1/job-matches",
+            json={"resume_version_id": version_id, "raw_text": "We need React and TypeScript experience. " * 3},
+        )
+        assert response.status_code == 403
+        assert response.json()["error"]["code"] == "PLAN_UPGRADE_REQUIRED"
+    finally:
+        client.app.dependency_overrides.pop(get_entitlements, None)
 
 
 def test_delete_resume_is_soft_and_scoped(client, repos):

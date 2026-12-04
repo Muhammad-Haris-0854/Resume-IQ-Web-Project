@@ -12,6 +12,7 @@ from app.integrations.payments.mock import MockPaymentProvider
 from app.models.enums import PlanCode
 from app.services.billing import apply_event
 from app.services.entitlements import (
+    Entitlements,
     assert_quota,
     assert_resume_limit,
     require_feature,
@@ -20,30 +21,32 @@ from app.services.entitlements import (
 from tests.conftest import USER_ID
 
 
-def test_free_plan_has_five_analyses():
-    ent = resolve_entitlements(PlanCode.FREE, 0)
-    assert ent.analysis_quota == 5
-    assert ent.analyses_remaining == 5
-    assert not ent.allows("jd_matching")
+def test_free_plan_has_unlimited_analyses():
+    ent = resolve_entitlements(PlanCode.FREE, 12)
+    assert ent.analysis_quota == 10000
+    assert ent.analyses_remaining == 10000
+    assert ent.allows("jd_matching")
+    assert_quota(ent)
+    assert_resume_limit(ent, 50)
 
 
 def test_quota_is_enforced():
-    ent = resolve_entitlements(PlanCode.FREE, 5)
+    ent = Entitlements(plan=PlanCode.FREE, features={}, analysis_quota=5, analyses_used=5, max_resumes=5)
     with pytest.raises(QuotaExceeded) as exc:
         assert_quota(ent)
     assert exc.value.status_code == 429
 
 
 def test_pro_features_are_gated():
-    free = resolve_entitlements(PlanCode.FREE, 0)
+    restricted = Entitlements(plan=PlanCode.FREE, features={"jd_matching": False}, analysis_quota=2, analyses_used=0, max_resumes=2)
     with pytest.raises(Forbidden):
-        require_feature(free, "jd_matching")
+        require_feature(restricted, "jd_matching")
     pro = resolve_entitlements(PlanCode.PRO, 0)
     require_feature(pro, "jd_matching")
 
 
 def test_resume_limit_is_enforced():
-    ent = resolve_entitlements(PlanCode.FREE, 0)
+    ent = Entitlements(plan=PlanCode.FREE, features={}, analysis_quota=5, analyses_used=0, max_resumes=5)
     assert_resume_limit(ent, 4)
     with pytest.raises(Forbidden):
         assert_resume_limit(ent, 5)

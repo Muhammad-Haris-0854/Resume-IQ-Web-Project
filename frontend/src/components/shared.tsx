@@ -1,7 +1,8 @@
 import { AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { gsap, useGsapScope } from "@/lib/gsap";
 import { cn, scoreTone, scoreToneClass } from "@/lib/utils";
 
 export function PageHeader({
@@ -61,17 +62,50 @@ export function StatCard({
 }
 
 export function ScoreRing({ score, size = 132, label }: { score: number; size?: number; label?: string }) {
-  const tone = scoreTone(score);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const circleRef = useRef<SVGCircleElement>(null);
+  const numberRef = useRef<HTMLSpanElement>(null);
+  const clamped = Math.max(0, Math.min(100, score));
+  const tone = scoreTone(clamped);
   const palette = scoreToneClass[tone];
   const radius = (size - 14) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - Math.max(0, Math.min(100, score)) / 100);
+  const offset = circumference * (1 - clamped / 100);
+
+  useGsapScope(ringRef, () => {
+    if (circleRef.current) {
+      gsap.fromTo(
+        circleRef.current,
+        { strokeDashoffset: circumference },
+        { strokeDashoffset: offset, duration: 1.05, ease: "power3.out" },
+      );
+    }
+    if (numberRef.current) {
+      const counter = { value: 0 };
+      gsap.to(counter, {
+        value: clamped,
+        duration: 0.95,
+        ease: "power2.out",
+        onUpdate: () => {
+          if (numberRef.current) {
+            numberRef.current.textContent = String(Math.round(counter.value));
+          }
+        },
+        onComplete: () => {
+          if (numberRef.current) {
+            numberRef.current.textContent = String(clamped);
+          }
+        },
+      });
+    }
+  }, [clamped, circumference, offset]);
 
   return (
-    <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90" role="img" aria-label={`Score ${score} out of 100`}>
+    <div ref={ringRef} className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" role="img" aria-label={`Score ${clamped} out of 100`}>
         <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={10} />
         <circle
+          ref={circleRef}
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -81,11 +115,10 @@ export function ScoreRing({ score, size = 132, label }: { score: number; size?: 
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="transition-all duration-700"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={cn("font-mono text-3xl font-bold tracking-tight", palette.text)}>{score}</span>
+        <span ref={numberRef} className={cn("font-mono text-3xl font-bold tracking-tight", palette.text)}>{clamped}</span>
         <span className="text-[0.65rem] font-medium uppercase tracking-wider text-slate-400">{label ?? "of 100"}</span>
       </div>
     </div>

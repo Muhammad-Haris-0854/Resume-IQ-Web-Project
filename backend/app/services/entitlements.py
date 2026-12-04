@@ -11,7 +11,7 @@ from datetime import date
 from typing import Any
 
 from app.core.errors import Forbidden, QuotaExceeded
-from app.models.enums import PLAN_FEATURES, PlanCode
+from app.models.enums import PLAN_FEATURES, UNLIMITED_QUOTA, PlanCode
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,8 @@ class Entitlements:
 
     @property
     def analyses_remaining(self) -> int:
+        if self.analysis_quota >= UNLIMITED_QUOTA:
+            return self.analysis_quota
         return max(0, self.analysis_quota - self.analyses_used)
 
     @property
@@ -67,6 +69,8 @@ def require_feature(entitlements: Entitlements, feature: str) -> None:
 
 
 def assert_quota(entitlements: Entitlements) -> None:
+    if entitlements.analysis_quota >= UNLIMITED_QUOTA:
+        return
     if entitlements.analyses_remaining <= 0:
         raise QuotaExceeded(
             f"You have used all {entitlements.analysis_quota} analyses on the "
@@ -82,6 +86,8 @@ def assert_quota(entitlements: Entitlements) -> None:
 
 
 def assert_resume_limit(entitlements: Entitlements, current_count: int) -> None:
+    if entitlements.max_resumes >= UNLIMITED_QUOTA:
+        return
     if current_count >= entitlements.max_resumes:
         raise Forbidden(
             f"The {entitlements.plan.value.title()} plan stores up to {entitlements.max_resumes} "

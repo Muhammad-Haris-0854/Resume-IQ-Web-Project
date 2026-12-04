@@ -15,6 +15,7 @@ import { ForgotPasswordPage } from "@/pages/ForgotPassword";
 import { JobMatchPage } from "@/pages/JobMatch";
 import { LandingPage } from "@/pages/Landing";
 import { LoginPage } from "@/pages/Login";
+import { MockInterviewPage } from "@/pages/MockInterview";
 import { MockCheckoutPage, BillingSuccessPage } from "@/pages/Billing";
 import { NotFoundPage } from "@/pages/NotFound";
 import { PricingPage } from "@/pages/Pricing";
@@ -66,6 +67,7 @@ export function AppRoutes() {
       <Route path="/career" element={<Shell><CareerPage /></Shell>} />
       <Route path="/analyses/:analysisId" element={<Shell><AnalysisPage /></Shell>} />
       <Route path="/job-match" element={<Shell><JobMatchPage /></Shell>} />
+      <Route path="/interview" element={<Shell><MockInterviewPage /></Shell>} />
       <Route path="/builder" element={<Shell><BuilderPage /></Shell>} />
       <Route path="/builder/:generatedId" element={<Shell><EditorPage /></Shell>} />
       <Route path="/templates" element={<Shell><TemplatesPage /></Shell>} />

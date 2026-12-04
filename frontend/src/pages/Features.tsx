@@ -1,4 +1,4 @@
-import { Brain, FileText, KeyRound, Layers, LineChart, ListChecks, Lock, ScanSearch, Timer } from "lucide-react";
+import { Brain, FileText, KeyRound, Layers, LineChart, ListChecks, Lock, ScanSearch, Timer, Video } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 
@@ -66,6 +66,16 @@ const groups = [
       "Server-side entitlement checks, never client-trusted",
     ],
   },
+  {
+    icon: Video,
+    title: "AI Mock Interview & Behavioral Coach",
+    items: [
+      "100% free adaptive interviews probing your resume projects and weak areas",
+      "Client-side MediaPipe FaceLandmarker for eye contact, posture & engagement",
+      "Browser Web Speech transcription with WPM pace, pauses & filler word tracking",
+      "Final Readiness Scorecard with tailored stronger sample answers",
+    ],
+  },
 ];
 
 const weights = [
@@ -106,7 +116,7 @@ export function FeaturesPage() {
       </div>
 
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {groups.map((group) => (
+        {groups.slice(0, 6).map((group) => (
           <div key={group.title} className="gsap-feat surface-interactive p-6">
             <div className="icon-tile">
               <group.icon className="h-5 w-5" aria-hidden />
@@ -123,6 +133,39 @@ export function FeaturesPage() {
           </div>
         ))}
       </div>
+
+      {groups[6] && (
+        <div className="gsap-feat surface-interactive mt-5 border-emerald-400/25 bg-gradient-to-br from-emerald-500/[0.06] to-transparent p-6">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="icon-tile shrink-0">
+                <Video className="h-5 w-5" aria-hidden />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-lg font-bold text-white">{groups[6].title}</h2>
+                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-wider text-emerald-300">
+                    100% Free
+                  </span>
+                </div>
+                <ul className="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
+                  {groups[6].items.map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <Link to="/interview" className="shrink-0">
+              <Button size="md">
+                <Video className="h-4 w-4" /> Launch Mock Interview
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
 
       <div className="mt-10 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="gsap-feat surface p-6">

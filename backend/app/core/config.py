@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     ai_base_url: str = ""
     ai_model: str = ""
     ai_provider_api_key: str = ""
+    gemini_api_key: str = ""
+    gemini_interview_model: str = "gemini-3.8-flash"
     ai_timeout_seconds: float = 60.0
     ai_max_tokens: int = 3000
     ai_max_retries: int = 3

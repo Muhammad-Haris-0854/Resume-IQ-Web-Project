@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
   Upload,
+  Video,
   X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -29,6 +30,7 @@ const nav = [
   { to: "/resumes/upload", label: "Upload resume", icon: Upload },
   { to: "/career", label: "Career domain", icon: Briefcase },
   { to: "/job-match", label: "Job match", icon: BarChart3 },
+  { to: "/interview", label: "Mock interview", icon: Video },
   { to: "/builder", label: "Resume builder", icon: FileText },
   { to: "/templates", label: "Templates", icon: Sparkles },
   { to: "/subscription", label: "Plan & billing", icon: ShieldCheck },

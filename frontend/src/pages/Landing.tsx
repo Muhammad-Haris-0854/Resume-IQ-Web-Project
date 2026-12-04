@@ -6,12 +6,15 @@ import {
   Briefcase,
   CheckCircle2,
   Cpu,
+  Eye,
   FileSearch,
   FileText,
   Gauge,
+  Mic,
   ShieldCheck,
   Sparkles,
   Target,
+  Video,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -42,13 +45,18 @@ const pillars = [
     title: "Private By Design",
     body: "Private storage buckets, signed URLs, and row-level isolation. Your resumes are never used to train third-party models.",
   },
+  {
+    icon: Video,
+    title: "Free AI Mock Interview",
+    body: "Practice resume-aware technical & behavioral interviews with 100% local MediaPipe eye-contact, posture, and Web Speech coaching.",
+  },
 ];
 
 const steps = [
   { number: "01", title: "Upload", body: "Drop a PDF or DOCX. We extract text, sections, metrics and skills." },
   { number: "02", title: "Choose a domain", body: "Pick your target role taxonomy so grading matches real expectations." },
   { number: "03", title: "Review & apply", body: "Fix flagged gaps with AI rewrites and explore live matching job posts." },
-  { number: "04", title: "Rebuild & export", body: "Polish inside the live builder and export an ATS-safe PDF." },
+  { number: "04", title: "Interview & export", body: "Practice with the free AI Mock Interview coach and export an ATS-safe PDF." },
 ];
 
 const previewScores = [
@@ -219,7 +227,7 @@ export function LandingPage() {
             </h1>
             <p className="gsap-hero-item mt-5 max-w-lg text-base leading-relaxed text-slate-300">
               ResumeIQ audits your CV against target career taxonomies, pinpoints missing evidence and weak bullets,
-              and surfaces live matching job posts right beside your report.
+              surfaces live matching job posts, and coaches you with a 100% free AI mock interviewer.
             </p>
 
             <div className="gsap-hero-item mt-8 flex flex-wrap items-center gap-3.5">
@@ -227,6 +235,12 @@ export function LandingPage() {
                 <Button size="lg">
                   Analyse my resume
                   <ArrowUpRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link to="/interview">
+                <Button variant="secondary" size="lg">
+                  <Video className="h-4 w-4" />
+                  Try Mock Interview
                 </Button>
               </Link>
               <Link to="/pricing">
@@ -305,6 +319,7 @@ export function LandingPage() {
                   { icon: FileText, label: "PDF" },
                   { icon: Cpu, label: "AI" },
                   { icon: Briefcase, label: "Jobs" },
+                  { icon: Video, label: "Mock Interview" },
                 ].map((tool) => (
                   <span
                     key={tool.label}
@@ -376,7 +391,7 @@ export function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {pillars.map((pillar) => (
             <div
               key={pillar.title}
@@ -492,6 +507,89 @@ export function LandingPage() {
         </div>
       </section>
 
+      {/* FREE AI MOCK INTERVIEW & BEHAVIORAL COACH SHOWCASE */}
+      <section className="gsap-section border-t border-white/[0.07] bg-[#0a100e]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <div className="gsap-reveal">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-emerald-300">
+              <Video className="h-3.5 w-3.5" />
+              New · 100% Free
+            </div>
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              AI Mock Interview &amp; Behavioral Coach
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              Turn your parsed resume and analysis gaps into an adaptive live interview. MediaPipe FaceLandmarker and
+              Browser Web Speech run 100% locally in your browser — zero video ever leaves your device.
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                  <Eye className="h-4 w-4" /> Local Eye Contact &amp; Posture
+                </div>
+                <p className="mt-1 text-xs text-slate-400">
+                  Real-time gaze alignment, head-tilt stability, and engagement badges via MediaPipe.
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                  <Mic className="h-4 w-4" /> Live Voice, Pace &amp; Fillers
+                </div>
+                <p className="mt-1 text-xs text-slate-400">
+                  Browser SpeechRecognition tracks WPM, hesitation pauses, and filler words while AI speaks aloud.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/interview">
+                <Button size="md">
+                  <Video className="h-4 w-4" />
+                  Launch Mock Interview
+                </Button>
+              </Link>
+              <Link to="/features">
+                <Button variant="outline" size="md">
+                  See how it works
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="gsap-reveal surface border-emerald-400/20 p-6">
+            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                Sample Readiness Scorecard
+              </span>
+              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[0.65rem] font-semibold text-emerald-300">
+                Zero-Cost Local + Gemini
+              </span>
+            </div>
+            <div className="mt-5 grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-xl border border-white/[0.08] bg-[#080d0b] p-3">
+                <p className="font-mono text-2xl font-bold text-emerald-300">88%</p>
+                <p className="mt-1 text-[0.7rem] text-slate-400">Readiness</p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-[#080d0b] p-3">
+                <p className="font-mono text-2xl font-bold text-white">84%</p>
+                <p className="mt-1 text-[0.7rem] text-slate-400">Eye Contact</p>
+              </div>
+              <div className="rounded-xl border border-white/[0.08] bg-[#080d0b] p-3">
+                <p className="font-mono text-2xl font-bold text-white">134</p>
+                <p className="mt-1 text-[0.7rem] text-slate-400">Avg WPM</p>
+              </div>
+            </div>
+            <div className="mt-4 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] p-4">
+              <p className="text-xs font-semibold text-emerald-300">Live Behavioral + Technical Coaching</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                “Strong architecture explanation on your FastAPI project! Eye contact stayed at 84% with stable posture—try
+                trimming filler words on trade-off follow-ups.”
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* BOTTOM FREE PLAN + CTA BANNER */}
       <section className="gsap-section border-t border-white/[0.07] bg-[#080d0b]">
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -518,6 +616,7 @@ export function LandingPage() {
             <h3 className="mt-3 font-display text-xl font-bold text-white">What you get on the free plan</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
               <li>5 full CV analyses & up to 5 resumes stored</li>
+              <li>Unlimited free AI Mock Interviews with webcam &amp; voice coaching</li>
               <li>All seven score dimensions with evidence</li>
               <li>Live related job posts matched to your skills</li>
               <li>ATS-Friendly and Minimalist PDF builder templates</li>

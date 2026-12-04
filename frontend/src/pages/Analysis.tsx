@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Briefcase, Check, ExternalLink, GitCompare, MapPin, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Briefcase, Check, ExternalLink, GitCompare, MapPin, Pencil, RefreshCw, Sparkles, Video, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -265,6 +265,12 @@ export function AnalysisPage() {
           <>
             <Button variant="outline" onClick={() => rerunMutation.mutate()} loading={rerunMutation.isPending}>
               <RefreshCw className="h-4 w-4" /> Re-analyse
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/interview", { state: { resumeId: analysis.resume_id } })}
+            >
+              <Video className="h-4 w-4" /> Mock interview
             </Button>
             <Link to={`/builder?importVersionId=${analysis.resume_version_id}`}>
               <Button><Sparkles className="h-4 w-4" /> Build improved resume</Button>

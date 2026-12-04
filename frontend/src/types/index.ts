@@ -318,3 +318,83 @@ export interface RelatedJobsResponse {
   items: RelatedJobPost[];
   search_links: JobBoardSearchLink[];
 }
+
+export type InterviewType = "mixed" | "technical" | "behavioral";
+
+export interface InterviewTelemetry {
+  eye_contact_pct: number;
+  posture_status: string;
+  posture_score: number;
+  engagement_label: string;
+  engagement_score: number;
+  speaking_duration_sec: number;
+  wpm: number;
+  pause_count: number;
+  filler_count: number;
+  filler_words_found: string[];
+  camera_active: boolean;
+}
+
+export interface InterviewHistoryItem {
+  role: "interviewer" | "candidate";
+  text: string;
+}
+
+export interface InterviewStartResponse {
+  session_id: string;
+  target_role: string;
+  interview_type: InterviewType;
+  resume_summary: string;
+  opening_question: string;
+  focus_area: string;
+  model: string;
+}
+
+export interface InterviewTurnResponse {
+  spoken_response: string;
+  content_score: number;
+  confidence_score: number;
+  behavioral_remark: string;
+  model: string;
+}
+
+export interface InterviewCompletedTurn {
+  question: string;
+  answer: string;
+  content_score: number;
+  confidence_score: number;
+  behavioral_remark: string;
+  telemetry: InterviewTelemetry;
+}
+
+export interface QuestionBreakdown {
+  question: string;
+  candidate_answer: string;
+  content_score: number;
+  confidence_score: number;
+  feedback: string;
+  stronger_sample_answer: string;
+}
+
+export interface InterviewTelemetrySummary {
+  avg_eye_contact_pct: number;
+  avg_posture_score: number;
+  avg_engagement_score: number;
+  avg_wpm: number;
+  total_filler_words: number;
+  total_pauses: number;
+  total_speaking_seconds: number;
+  camera_used: boolean;
+}
+
+export interface InterviewScorecard {
+  overall_readiness_score: number;
+  technical_content_score: number;
+  body_language_confidence_score: number;
+  telemetry_summary: InterviewTelemetrySummary;
+  executive_summary: string;
+  top_strengths: string[];
+  priority_improvements: string[];
+  question_breakdowns: QuestionBreakdown[];
+  model: string;
+}

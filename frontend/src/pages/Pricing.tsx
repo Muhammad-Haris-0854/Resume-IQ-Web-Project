@@ -14,7 +14,13 @@ import { cn, formatMoney } from "@/lib/utils";
 import { billingApi } from "@/services/billing";
 
 const planCopy: Record<string, string[]> = {
-  free: ["5 analyses per month", "All seven score dimensions", "5 resumes stored", "ATS-Friendly and Minimalist templates"],
+  free: [
+    "5 analyses per month",
+    "Free AI Mock Interview & Behavioral Coach",
+    "All seven score dimensions",
+    "5 resumes stored",
+    "ATS-Friendly and Minimalist templates",
+  ],
   pro: [
     "20 analyses per month",
     "Job description matching",

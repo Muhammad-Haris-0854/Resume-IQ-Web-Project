@@ -469,3 +469,108 @@ class ScoringWeights(Strict):
         if total != 100:
             raise ValueError(f"weights must sum to 100, got {total}")
         return value
+
+
+# --- mock interview ---------------------------------------------------------
+
+
+class InterviewTelemetryIn(Strict):
+    eye_contact_pct: float = Field(default=100.0, ge=0.0, le=100.0)
+    posture_status: str = Field(default="Stable", max_length=60)
+    posture_score: float = Field(default=100.0, ge=0.0, le=100.0)
+    engagement_label: str = Field(default="Confident & Engaged", max_length=60)
+    engagement_score: float = Field(default=80.0, ge=0.0, le=100.0)
+    speaking_duration_sec: float = Field(default=0.0, ge=0.0, le=3600.0)
+    wpm: int = Field(default=0, ge=0, le=400)
+    pause_count: int = Field(default=0, ge=0, le=200)
+    filler_count: int = Field(default=0, ge=0, le=500)
+    filler_words_found: list[str] = Field(default_factory=list, max_length=30)
+    camera_active: bool = True
+
+
+class InterviewHistoryItem(Strict):
+    role: Literal["interviewer", "candidate"]
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class InterviewStartRequest(Strict):
+    resume_id: UUID | None = None
+    resume_text: str | None = Field(default=None, max_length=16000)
+    target_role: str = Field(min_length=2, max_length=120)
+    interview_type: Literal["mixed", "technical", "behavioral"] = "mixed"
+
+
+class InterviewStartOut(BaseModel):
+    session_id: UUID
+    target_role: str
+    interview_type: Literal["mixed", "technical", "behavioral"]
+    resume_summary: str
+    opening_question: str
+    focus_area: str
+    model: str
+
+
+class InterviewTurnRequest(Strict):
+    target_role: str = Field(min_length=2, max_length=120)
+    resume_summary: str = Field(min_length=10, max_length=12000)
+    question_asked: str = Field(min_length=3, max_length=2000)
+    transcript: str = Field(min_length=1, max_length=8000)
+    telemetry: InterviewTelemetryIn
+    history: list[InterviewHistoryItem] = Field(default_factory=list, max_length=20)
+    turn_number: int = Field(default=1, ge=1, le=30)
+    interview_type: Literal["mixed", "technical", "behavioral"] = "mixed"
+
+
+class InterviewTurnOut(BaseModel):
+    spoken_response: str
+    content_score: int = Field(ge=0, le=10)
+    confidence_score: int = Field(ge=0, le=10)
+    behavioral_remark: str
+    model: str
+
+
+class InterviewCompletedTurnIn(Strict):
+    question: str = Field(min_length=1, max_length=2000)
+    answer: str = Field(min_length=1, max_length=8000)
+    content_score: int = Field(ge=0, le=10)
+    confidence_score: int = Field(ge=0, le=10)
+    behavioral_remark: str = Field(default="", max_length=1000)
+    telemetry: InterviewTelemetryIn
+
+
+class InterviewScorecardRequest(Strict):
+    target_role: str = Field(min_length=2, max_length=120)
+    resume_summary: str = Field(min_length=10, max_length=12000)
+    turns: list[InterviewCompletedTurnIn] = Field(min_length=1, max_length=30)
+
+
+class QuestionBreakdownOut(BaseModel):
+    question: str
+    candidate_answer: str
+    content_score: int = Field(ge=0, le=10)
+    confidence_score: int = Field(ge=0, le=10)
+    feedback: str
+    stronger_sample_answer: str
+
+
+class InterviewTelemetrySummaryOut(BaseModel):
+    avg_eye_contact_pct: int
+    avg_posture_score: int
+    avg_engagement_score: int
+    avg_wpm: int
+    total_filler_words: int
+    total_pauses: int
+    total_speaking_seconds: int
+    camera_used: bool
+
+
+class InterviewScorecardOut(BaseModel):
+    overall_readiness_score: int = Field(ge=0, le=100)
+    technical_content_score: int = Field(ge=0, le=100)
+    body_language_confidence_score: int = Field(ge=0, le=100)
+    telemetry_summary: InterviewTelemetrySummaryOut
+    executive_summary: str
+    top_strengths: list[str]
+    priority_improvements: list[str]
+    question_breakdowns: list[QuestionBreakdownOut]
+    model: str
